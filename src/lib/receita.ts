@@ -8,7 +8,8 @@ export type Med = {
   intervalo: number
   dias: number
   atb: boolean
-  sn?: boolean
+  sn?: boolean | string
+  continuo?: boolean
   extra?: string
   qtdManual: string
   posManual: string
@@ -33,28 +34,15 @@ export type Imagens = { logo: string | null; ass: string | null; fundo: string |
 
 export type ItemHistorico = { data: string; paciente: string; campos: Paciente; meds: Med[] }
 
-// ---------- Modelos de medicamentos (edite à vontade) ----------
-type Modelo = Omit<Med, "id" | "qtdManual" | "posManual">
-export const MODELOS: Record<string, Modelo> = {
-  amox: { nome: "Amoxicilina 500mg", forma: "comprimido", via: "oral", dose: 1, intervalo: 8, dias: 7, atb: true },
-  azit: { nome: "Azitromicina 500mg", forma: "comprimido", via: "oral", dose: 1, intervalo: 24, dias: 5, atb: true },
-  cefa: { nome: "Cefalexina 500mg", forma: "cápsula", via: "oral", dose: 1, intervalo: 6, dias: 7, atb: true },
-  dipi: { nome: "Dipirona 500mg", forma: "comprimido", via: "oral", dose: 1, intervalo: 6, dias: 3, atb: false, sn: true },
-  para: { nome: "Paracetamol 750mg", forma: "comprimido", via: "oral", dose: 1, intervalo: 8, dias: 3, atb: false, sn: true },
-  ibu: { nome: "Ibuprofeno 600mg", forma: "comprimido", via: "oral", dose: 1, intervalo: 8, dias: 5, atb: false },
-  omep: { nome: "Omeprazol 20mg", forma: "cápsula", via: "oral", dose: 1, intervalo: 24, dias: 30, atb: false, extra: "em jejum" },
-  lora: { nome: "Loratadina 10mg", forma: "comprimido", via: "oral", dose: 1, intervalo: 24, dias: 7, atb: false },
-}
+export const FORMAS = ["comprimido", "cápsula", "gota", "ml", "colher", "ampola", "sachê", "aplicação", "jato"]
+export const VIAS = ["oral", "tópica", "intramuscular", "nasal", "oftálmica", "sublingual", "inalatória"]
 
-export const FORMAS = ["comprimido", "cápsula", "gota", "ml", "colher", "ampola", "sachê", "aplicação"]
-export const VIAS = ["oral", "tópica", "intramuscular", "nasal", "oftálmica", "sublingual"]
-
-export function novoMed(mod?: Partial<Modelo>): Med {
+export function novoMed(mod?: Partial<Med>): Med {
   return {
-    id: crypto.randomUUID(),
     nome: "", forma: "comprimido", via: "oral", dose: 1, intervalo: 8, dias: 7, atb: false,
     qtdManual: "", posManual: "",
     ...mod,
+    id: crypto.randomUUID(),
   }
 }
 
@@ -89,13 +77,19 @@ export function quantidade(m: Med): string | number {
   return Math.ceil((24 / m.intervalo) * m.dias * m.dose)
 }
 
+const VERBO: Record<string, string> = {
+  oral: "Tomar", sublingual: "Dissolver sob a língua", "tópica": "Aplicar", intramuscular: "Aplicar",
+  nasal: "Aplicar", "oftálmica": "Pingar", "inalatória": "Inalar",
+}
+
 export function posologia(m: Med): string {
   if (m.posManual) return m.posManual
   const d = m.dose, h = m.intervalo, dias = m.dias
   const extra = m.extra ? ", " + m.extra : ""
   const freq = h >= 24 ? `uma vez ao dia${extra}` : `a cada ${h} (${extenso(h)}) horas${extra}`
-  const sn = m.sn ? ", se dor ou febre" : ""
-  return `Tomar ${d} (${qtdExtenso(d, m.forma)}) ${plural(m.forma, d)} por via ${m.via}, ${freq}${sn}, por ${dias} (${extenso(dias)}) ${dias === 1 ? "dia" : "dias"}.`
+  const sn = m.sn ? ", " + (typeof m.sn === "string" ? m.sn : "se dor ou febre") : ""
+  const duracao = m.continuo ? "uso contínuo" : `por ${dias} (${extenso(dias)}) ${dias === 1 ? "dia" : "dias"}`
+  return `${VERBO[m.via] ?? "Usar"} ${d} (${qtdExtenso(d, m.forma)}) ${plural(m.forma, d)} por via ${m.via}, ${freq}${sn}, ${duracao}.`
 }
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]

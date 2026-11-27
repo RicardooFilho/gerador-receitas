@@ -34,7 +34,9 @@
   body { background: #fff !important }
   .no-print { display: none !important }
   .app { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important }
-  .previa { display: block !important; zoom: 1 !important }
+  .previa { display: block !important; position: static !important; height: auto !important; overflow: visible !important }
+  .previa-caixa { width: auto !important; height: auto !important }
+  .previa-escala { display: block !important; transform: none !important }
   .folha { box-shadow: none; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact }
   .folha:last-child { page-break-after: auto }
 }
