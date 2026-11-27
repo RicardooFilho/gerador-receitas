@@ -7,6 +7,6 @@ export default defineConfig({
   base: '/gerador-receitas/',
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
+    alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
 })
